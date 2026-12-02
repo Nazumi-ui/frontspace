@@ -1,0 +1,9 @@
+{
+  "name": "Frontspace",
+  "short_name": "Frontspace",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f3ff",
+  "theme_color": "#eeeaff",
+  "description": "A simple, private fronting check-in tool."
+}

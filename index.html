@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eeeaff">
+<title>Frontspace</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--ink:#302e49;--muted:#77758e;--lav:#eeeaff;--lav2:#dcd5ff;--blue:#e7f3ff;--line:#e9e6f3;--white:#fff;--accent:#7668c9;--shadow:0 12px 35px #443c7020}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#f6f3ff,#f3f9ff 60%,#fff);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{max-width:680px;margin:auto;padding:24px 16px 48px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}.brand{font-weight:800;font-size:1.45rem;letter-spacing:-.05em}.brand span{color:var(--accent)}.tag{font-size:.75rem;color:var(--muted);background:#ffffffb8;border:1px solid var(--line);padding:6px 10px;border-radius:99px}
+nav{display:flex;gap:8px;background:#ffffffb8;padding:6px;border:1px solid var(--line);border-radius:16px;margin-bottom:18px}
+nav button{flex:1;border:0;background:transparent;color:var(--muted);padding:10px 6px;border-radius:11px;font-weight:650;cursor:pointer}
+nav button.active{background:var(--lav);color:var(--accent)}
+.panel{background:#ffffffd9;border:1px solid #fff;border-radius:24px;padding:22px;box-shadow:var(--shadow);margin-bottom:16px}
+.eyebrow{font-size:.73rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:750}
+h1{font-size:2rem;letter-spacing:-.055em;margin:5px 0 4px}h2{font-size:1.15rem;margin:0 0 12px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 18px;font-size:.92rem}
+.statusbox{background:linear-gradient(135deg,var(--lav),var(--blue));border-radius:18px;padding:17px;margin:16px 0}
+.statusnames{font-size:1.15rem;font-weight:750;margin-top:5px}.small{font-size:.82rem;color:var(--muted)}
+button,.btn{font:inherit;cursor:pointer}.primary{border:0;background:var(--accent);color:white;border-radius:13px;padding:12px 16px;font-weight:700;width:100%;box-shadow:0 5px 14px #7668c933}
+.secondary{border:1px solid var(--line);background:white;color:var(--ink);border-radius:12px;padding:9px 12px;font-weight:650}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.member-list{display:grid;gap:9px}.member{display:flex;align-items:center;gap:11px;padding:12px;border:1px solid var(--line);border-radius:15px;background:white}
+.avatar{width:42px;height:42px;border-radius:14px;background:var(--lav);display:grid;place-items:center;font-size:1.2rem;flex-shrink:0}
+.member .meta{flex:1;min-width:0}.member strong{display:block}.member small{color:var(--muted)}
+.pill{font-size:.72rem;background:var(--blue);color:#536b91;padding:4px 8px;border-radius:99px}
+input,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:white;color:var(--ink);font:inherit;margin:6px 0 12px}
+label{font-size:.83rem;font-weight:700;color:var(--muted)}.formgrid{display:grid;grid-template-columns:1fr auto;gap:8px}.formgrid input{margin:0}.empty{text-align:center;padding:24px 12px;color:var(--muted)}
+.historyitem{padding:13px 0;border-bottom:1px solid var(--line)}.historyitem:last-child{border:0}.historyitem strong{display:block}.historyitem time{font-size:.78rem;color:var(--muted)}
+.note{font-size:.8rem;color:var(--muted);margin-top:14px}.hidden{display:none!important}.danger{color:#a44b66}
+@media(min-width:560px){.wrap{padding-top:34px}.panel{padding:26px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><div class="brand">front<span>space.</span></div><div class="tag">a little space for everyone</div></header>
+  <nav aria-label="Main navigation">
+    <button class="active" data-tab="front">Fronting</button>
+    <button data-tab="members">Members</button>
+    <button data-tab="history">History</button>
+  </nav>
+
+  <main>
+    <section id="front" class="tab">
+      <div class="panel">
+        <div class="eyebrow">Current check-in</div>
+        <h1>Who's here?</h1>
+        <p class="sub">Choose whoever is currently fronting. It’s okay if you’re not sure.</p>
+        <div class="statusbox">
+          <div class="eyebrow">Currently fronting</div>
+          <div class="statusnames" id="currentNames">Not set yet</div>
+          <div class="small" id="updatedAt">No check-in recorded</div>
+        </div>
+        <button class="primary" id="editStatus">Update who's fronting</button>
+      </div>
+      <div class="panel hidden" id="statusEditor">
+        <h2>Who’s at the front?</h2>
+        <p class="sub">Select one or more members. You can also choose an uncertain status.</p>
+        <div id="frontChoices" class="member-list"></div>
+        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+          <button class="secondary" id="unsure">Not sure</button>
+          <button class="secondary" id="none">No one selected</button>
+        </div>
+        <button class="primary" id="saveStatus" style="margin-top:12px">Save check-in</button>
+      </div>
+      <p class="note">Frontspace records only what someone chooses to enter. It does not detect or identify who's fronting.</p>
+    </section>
+
+    <section id="members" class="tab hidden">
+      <div class="panel">
+        <div class="eyebrow">System roster</div><h1>Members</h1>
+        <p class="sub">Add names so they can be selected during a check-in.</p>
+        <form id="memberForm">
+          <label for="memberName">Member name</label>
+          <div class="formgrid"><input id="memberName" maxlength="32" placeholder="e.g. Kevin" required><button class="secondary" type="submit">Add</button></div>
+        </form>
+        <div id="membersList" class="member-list"></div>
+      </div>
+    </section>
+
+    <section id="history" class="tab hidden">
+      <div class="panel">
+        <div class="eyebrow">Past check-ins</div><h1>History</h1>
+        <p class="sub">A simple record of saved fronting updates on this device.</p>
+        <div id="historyList"></div>
+        <button class="secondary" id="clearHistory" style="margin-top:12px">Clear history</button>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+const KEY='frontspace-v1';
+const initial={members:[],status:{kind:'unset',ids:[],at:null},history:[]};
+let data;
+try{data={...initial,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){data={...initial}}
+let draft=new Set(), draftKind='members';
+const $=id=>document.getElementById(id);
+const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function labelForStatus(s){
+ if(s.kind==='unsure')return 'Not sure';
+ if(s.kind==='none')return 'No one selected';
+ if(s.kind==='unset')return 'Not set yet';
+ const names=s.ids.map(id=>data.members.find(m=>m.id===id)?.name).filter(Boolean);
+ return names.length?names.join(' + '):'No members selected';
+}
+function stamp(iso){return iso?new Date(iso).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):''}
+function render(){
+ $('currentNames').textContent=labelForStatus(data.status);
+ $('updatedAt').textContent=data.status.at?'Last updated '+stamp(data.status.at):'No check-in recorded';
+ $('membersList').innerHTML=data.members.length?data.members.map(m=>`<div class="member"><div class="avatar">✦</div><div class="meta"><strong>${escapeHtml(m.name)}</strong><small>System member</small></div><button class="secondary danger" data-remove="${m.id}" aria-label="Remove ${escapeHtml(m.name)}">Remove</button></div>`).join(''):'<div class="empty">No members yet. Add someone above to get started.</div>';
+ $('frontChoices').innerHTML=data.members.length?data.members.map(m=>`<label class="member" style="cursor:pointer"><input type="checkbox" data-choice="${m.id}" style="width:18px;height:18px;margin:0" ${draft.has(m.id)?'checked':''}><span class="avatar">✦</span><span class="meta"><strong>${escapeHtml(m.name)}</strong></span></label>`).join(''):'<div class="empty">Add members first in the Members tab.</div>';
+ $('historyList').innerHTML=data.history.length?data.history.map(h=>`<div class="historyitem"><strong>${escapeHtml(h.label)}</strong><time>${stamp(h.at)}</time></div>`).join(''):'<div class="empty">No check-ins yet.</div>';
+}
+function setTab(tab){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==tab));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));$('statusEditor').classList.add('hidden')}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+$('editStatus').onclick=()=>{draft=new Set(data.status.ids||[]);$('statusEditor').classList.toggle('hidden')};
+$('frontChoices').addEventListener('change',e=>{if(e.target.dataset.choice){const id=e.target.dataset.choice;e.target.checked?draft.add(id):draft.delete(id);draftKind='members'}});
+$('unsure').onclick=()=>{draft.clear();draftKind='unsure';document.querySelectorAll('[data-choice]').forEach(c=>c.checked=false)};
+$('none').onclick=()=>{draft.clear();draftKind='none';document.querySelectorAll('[data-choice]').forEach(c=>c.checked=false)};
+$('saveStatus').onclick=()=>{const at=new Date().toISOString();const kind=draftKind==='unsure'?'unsure':draftKind==='none'?'none':draft.size?'members':'none';const status={kind,ids:kind==='members'?[...draft]:[],at};data.status=status;data.history.unshift({label:labelForStatus(status),at});data.history=data.history.slice(0,100);draftKind='members';$('statusEditor').classList.add('hidden');persist()};
+$('memberForm').onsubmit=e=>{e.preventDefault();const name=$('memberName').value.trim();if(!name)return;if(data.members.some(m=>m.name.toLowerCase()===name.toLowerCase())){alert('That member is already on the list.');return}data.members.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),name});$('memberName').value='';persist()};
+$('membersList').addEventListener('click',e=>{const id=e.target.dataset.remove;if(!id)return;const m=data.members.find(x=>x.id===id);if(!confirm(`Remove ${m?.name||'this member'}?`))return;data.members=data.members.filter(x=>x.id!==id);data.status.ids=data.status.ids.filter(x=>x!==id);draft.delete(id);persist()});
+$('clearHistory').onclick=()=>{if(confirm('Clear all saved check-in history?')){data.history=[];persist()}};
+render();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./service-worker.js').catch(()=>{});}
+</script>
+</body></html>
